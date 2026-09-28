@@ -1,6 +1,6 @@
 # Kairos API
 
-API REST em Java 21 e Spring Boot 4, com PostgreSQL e Maven Wrapper.
+API REST em Java 21 e Spring Boot 4, com PostgreSQL e Maven Wrapper. Esta página descreve a branch `main`; funcionalidades de PRs abertas ainda não estão disponíveis nela. Consulte também o [README](https://github.com/KairosApplication/kairos-springboot/blob/main/README.md).
 
 ## Navegação
 
@@ -12,17 +12,17 @@ API REST em Java 21 e Spring Boot 4, com PostgreSQL e Maven Wrapper.
 
 ## Execução local
 
-Instale JDK 21 e Git. O projeto fornece Maven Wrapper; não exige Maven instalado separadamente. Configure um PostgreSQL de desenvolvimento e crie `.env` na raiz:
+Instale JDK 21 e configure um PostgreSQL local ou hospedado. O Maven Wrapper já vem no repositório; Docker só é necessário para a suíte de integração com PostgreSQL. Copie `.env.example` para `.env` na raiz e preencha os dados do seu ambiente:
 
 ```dotenv
 API_PORT=8080
-DB_URL=jdbc:postgresql://HOST:PORTA/defaultdb?sslmode=require
+DB_URL=jdbc:postgresql://HOST:PORTA/BANCO
 DB_USERNAME=USUARIO
 DB_PASSWORD=SENHA
 JPA_DDL_AUTO=update
 ```
 
-Não versione credenciais. O Spring importa `.env` como propriedades; variáveis do processo têm prioridade.
+Não versione credenciais. O Spring importa `.env` como propriedades; variáveis do processo têm prioridade. Use `?sslmode=require` na URL quando o provedor exigir SSL. `JPA_DDL_AUTO=update` é apenas o padrão de desenvolvimento.
 
 Windows:
 
@@ -36,91 +36,66 @@ Linux/macOS:
 bash ./mvnw spring-boot:run
 ```
 
-A aplicação usa a porta 8080 por padrão. Verifique `GET http://localhost:8080/health`. A documentação interativa fica em `http://localhost:8080/swagger-ui/index.html` e o OpenAPI em `/v3/api-docs`.
-
-Se a conexão falhar, confira diretório de execução, variáveis, host, porta, rede e SSL. A URL precisa começar com `jdbc:postgresql://`. O `ddl-auto=update` é o padrão atual de desenvolvimento; mudanças de schema em produção precisam de planejamento.
+A API usa a porta 8080 por padrão. Verifique `GET http://localhost:8080/health`. O Swagger UI fica em [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html) e o OpenAPI em `/v3/api-docs`. Se a conexão falhar, confira o diretório de execução, as variáveis, host, porta, rede e SSL.
 
 ## Arquitetura e endpoints
 
-Código em `src/main/java/com/kairos/kairosapipostgres`.
+O código está em `src/main/java/com/kairos/kairosapipostgres`. Os pacotes `controller`, `service`, `repository`, `model`, `dto`, `mapper`, `exception`, `config` e `utils` separam rotas, regras de negócio, persistência, contratos, conversões, erros, configuração e validações.
 
-| Pacote | Responsabilidade |
-| --- | --- |
-| controller | Rotas HTTP e validação de entrada |
-| service | Regras de negócio |
-| repository | Persistência com Spring Data JPA |
-| model | Entidades e enums |
-| dto/request e dto/response | Contratos de entrada e saída |
-| mapper | Conversão entre DTOs e entidades |
-| exception | Tratamento centralizado de erros |
-| config | Spring Security e CORS |
-| utils | Validação e formatação de CPF |
+Na `main`, os recursos `users`, `employees`, `customers`, `categories`, `sectors` e `products` ficam sob `/api/v1`. Todos oferecem `POST /registration`, `GET /list`, `GET /find/{id}` e `DELETE /delete/{id}`. Usuários, funcionários, categorias, setores e produtos também oferecem `PATCH /update/{id}`; clientes ainda não têm atualização.
 
-Na main, os recursos são `users`, `employees`, `customers`, `categories` e `products`, sob `/api/v1`. Cada recurso possui:
-
-| Método | Sufixo da rota |
-| --- | --- |
-| POST | /registration |
-| GET | /list |
-| GET | /find/{id} |
-| DELETE | /delete/{id} |
-
-Users, employees, categories e products também possuem `PATCH /update/{id}`. Customers ainda não possui atualização. Products oferece `GET /list/{brand}`, `/find/name?name=...` e `/find/price?maxPrice=...`. Consulte o Swagger para schemas e campos obrigatórios. Setores estão em PR separada e devem ser documentados após entrar na main.
-
-Erros tratados usam `ApiErrorResponse`: `status`, `error`, `message` e `validationErrors`. Validação inválida retorna 400; entidade inexistente, 404; conflitos, 409, conforme os handlers implementados.
+Produtos também oferecem `GET /list/{brand}`, `GET /find/name?name=...` e `GET /find/price?maxPrice=...`. Setores oferecem buscas por nome e tipo. Consulte o Swagger para schemas e campos obrigatórios. Erros tratados usam `ApiErrorResponse`; validação inválida retorna 400, entidade inexistente 404 e conflitos 409 conforme o handler.
 
 ## Segurança
 
-A configuração atual usa HTTP Basic e sessão stateless. Saúde, cadastro de usuários e documentação Swagger/OpenAPI são públicos; os demais endpoints exigem autenticação. Ainda não há login JWT nem um `UserDetailsService` que autentique usuários cadastrados no banco: cadastrar um usuário não o habilita automaticamente no HTTP Basic.
+A API usa autenticação por sessão HTTP com `CustomUserDetailsService` e cookie `JSESSIONID`. HTTP Basic está desabilitado; não há JWT neste fluxo. O login de formulário usa `email` e `password` e retorna 204 no sucesso ou 401 na falha:
 
-CORS permite o frontend em `http://localhost:5173`, métodos GET, POST, PUT, PATCH, DELETE e OPTIONS e cabeçalhos Authorization e Content-Type nas rotas configuradas.
+1. `GET /api/v1/auth/login` obtém o token CSRF.
+2. `POST /api/v1/auth/login` envia `application/x-www-form-urlencoded` e o header CSRF.
+3. `GET /api/v1/auth/me` consulta e-mail e roles da sessão.
+4. `POST /api/v1/auth/logout` encerra a sessão e exige CSRF.
 
-Não exponha senhas, hashes, CPF ou credenciais em logs. Para produção, configure `MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never` e `SPRING_JPA_SHOW_SQL=false`.
+O frontend deve enviar `credentials: "include"`. Os endpoints públicos são login, `POST /api/v1/users/registration`, `/health` e Swagger/OpenAPI. Mesmo o cadastro público exige CSRF por ser POST. As permissões atuais são:
+
+| Rotas | Acesso |
+| --- | --- |
+| `GET /api/v1/products/**` | Role `CUSTOMER` |
+| `/api/v1/employees/**` | Role `MANAGER` |
+| `/api/v1/users/**`, `/api/v1/customers/**`, `/api/v1/categories/**`, `/api/v1/sectors/**` | Sessão autenticada |
+
+Métodos de escrita em produtos e demais rotas não liberadas explicitamente são negados. Requisições que alteram estado exigem CSRF. O CORS atual permite `http://localhost:5173` com credenciais e o header `X-CSRF-TOKEN`; para produção, a origem em `CorsConfig` precisa ser alterada ou configurabilizada. Consulte o [guia de autenticação](https://github.com/KairosApplication/kairos-springboot/blob/main/docs/authentication.md) para exemplos de frontend e limitações.
+
+Não exponha senhas, hashes, CPF ou credenciais em logs. Em produção, restrinja os detalhes do health check, desative SQL em logs e configure HTTPS/cookies de sessão adequadamente.
 
 ## Testes e CI
 
-Windows:
+A suíte padrão usa H2 em memória, sem `.env` ou Aiven:
 
 ```powershell
-./mvnw.cmd --batch-mode --no-transfer-progress clean verify
+./mvnw.cmd -B -ntp clean verify
 ```
 
-Linux/macOS:
+No Linux/macOS, use `bash ./mvnw -B -ntp clean verify`. O `verify` executa testes, Checkstyle, SpotBugs e JaCoCo, com mínimo de 90% de cobertura de linhas. O relatório HTML fica em `target/site/jacoco/index.html`.
 
-```bash
-bash ./mvnw --batch-mode --no-transfer-progress clean verify
+Para executar a suíte com PostgreSQL 17 descartável via Testcontainers, inicie o Docker e rode:
+
+```powershell
+./mvnw.cmd -B -ntp -Ppostgres-tests clean verify
 ```
 
-Os testes usam `src/test/resources/application.yaml`, H2 em memória no modo PostgreSQL e schema recriado. Não precisam de `.env` ou Aiven. H2 não garante todos os comportamentos específicos do PostgreSQL.
+Os workflows versionados em `.github/workflows/` incluem:
 
-Há testes de services, mappers, utilitários e controllers. Classes `*IntegrationTest` também são executadas pelo Surefire, pois terminam em `Test`.
+| Workflow | Verificação |
+| --- | --- |
+| CI | Build/testes com H2 e integração com PostgreSQL, além da cobertura |
+| CodeQL | Análise estática do código Java |
+| Dependency check | Auditoria OWASP das dependências Maven de produção; CVSS ≥ 7 falha |
+| Secret scan | Gitleaks no histórico em PRs e pushes na `main` |
 
-Workflows em implantação pela branch `chore/repository-governance`:
-
-| Check | Quando executa | O que verifica |
-| --- | --- | --- |
-| Build and test | PR para main, push na main e execução manual | Compilação, testes e empacotamento em Java 21 |
-| Dependency review | PR para main | Dependências adicionadas/alteradas com vulnerabilidade high ou critical |
-
-Relatórios Surefire são publicados como artifact `test-reports` por 14 dias, inclusive em falhas. Dependency review exige dependency graph habilitado e verifica o diff da PR; não substitui auditoria do inventário inteiro.
+`Dependency check` roda em PRs que alteram o build Maven, em pushes na `main`, semanalmente e manualmente; não é o antigo `Dependency review`. O [Dependabot](https://github.com/KairosApplication/kairos-springboot/blob/main/.github/dependabot.yml) propõe atualizações semanais de GitHub Actions, não atualizações periódicas de dependências Maven. Relatórios ficam disponíveis como artefatos por 14 dias. Consulte o [README](https://github.com/KairosApplication/kairos-springboot/blob/main/README.md#testes-e-integração-contínua) para comandos e detalhes dos checks.
 
 ## Contribuição
 
-Crie uma branch, implemente e teste a mudança, abra PR para main e descreva problema, solução e validação. Resolva comentários antes de solicitar as aprovações.
+Crie uma branch, implemente e teste a mudança, abra uma PR para `main` e descreva problema, solução e validação. Resolva os comentários antes de solicitar aprovação. Ao configurar o ruleset da `main`, os checks contínuos relevantes são `Analyze Java`, `Build and test`, `PostgreSQL integration tests` e `Secret scan`. Não torne `Dependency vulnerability check` obrigatório para toda PR, pois ele só executa quando o build é alterado. Confirme as regras de aprovação diretamente nas [configurações do repositório](https://github.com/KairosApplication/kairos-springboot/settings/rules).
 
-Política solicitada para o ruleset `main-protection` (a ativação depende de confirmação de acesso do administrador no GitHub):
-
-- PR obrigatória e pelo menos 3 aprovações.
-- Novos commits revisáveis invalidam aprovações antigas.
-- Último push aprovado por outra pessoa.
-- Conversas resolvidas e branch atualizada com a main.
-- Build and test e Dependency review obrigatórios.
-- Exclusão e force push bloqueados; lista de bypass vazia.
-
-Sem bypass, administradores também precisam cumprir as regras enquanto estiverem ativas; administradores ainda podem editar as configurações. É preciso haver revisores elegíveis suficientes além do autor.
-
-O review automático do Copilot será solicitado em novas PRs e novos pushes, sem incluir drafts. Depende do acesso/cota do autor e das políticas da organização. As instruções de review em `.github/copilot-instructions.md` passam a orientar revisões após entrar na branch base. Use o Copilot como apoio e mantenha as aprovações dos mantenedores como processo da equipe.
-
-Referência: [configuração oficial do Copilot code review](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-code-review).
-
-Para manter esta wiki, use Edit nesta página e descreva a mudança. A wiki tem histórico separado do código.
+A wiki tem histórico separado do código. Para atualizá-la, use `Edit` nesta página e descreva a mudança.
