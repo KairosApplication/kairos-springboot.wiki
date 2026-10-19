@@ -99,3 +99,15 @@ Os workflows versionados em `.github/workflows/` incluem:
 Crie uma branch, implemente e teste a mudança, abra uma PR para `main` e descreva problema, solução e validação. Resolva os comentários antes de solicitar aprovação. Ao configurar o ruleset da `main`, os checks contínuos relevantes são `Analyze Java`, `Build and test`, `PostgreSQL integration tests` e `Secret scan`. Não torne `Dependency vulnerability check` obrigatório para toda PR, pois ele só executa quando o build é alterado. Confirme as regras de aprovação diretamente nas [configurações do repositório](https://github.com/KairosApplication/kairos-springboot/settings/rules).
 
 A wiki tem histórico separado do código. Para atualizá-la, use `Edit` nesta página e descreva a mudança.
+
+<!-- docs-bot:start -->
+## Documentação sincronizada
+
+Origem: `KairosApplication/kairos-springboot` — branch `main`. Apenas conteúdo já integrado.
+
+- [Kairos API PostgreSQL](Bot-README)
+- [Autenticação por sessão](Bot-Doc-646f63732f61757468656e7469636174696f6e2e6d64)
+- [Dependabot](Bot-Doc-646f63732f646570656e6461626f742e6d64)
+- [Segurança, Redis e migrações](Bot-Doc-646f63732f73656375726974792d72656469732e6d64)
+- [Swagger / OpenAPI](Bot-Doc-646f63732f737761676765722e6d64)
+<!-- docs-bot:end -->
