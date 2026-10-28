@@ -106,8 +106,11 @@ A wiki tem histórico separado do código. Para atualizá-la, use `Edit` nesta p
 Origem: `KairosApplication/kairos-springboot` — branch `main`. Apenas conteúdo já integrado.
 
 - [Kairos API PostgreSQL](Bot-README)
-- [Autenticação por sessão](Bot-Doc-646f63732f61757468656e7469636174696f6e2e6d64)
+- [Referência de rotas](Bot-Doc-646f63732f6170692d656e64706f696e74732e6d64)
+- [Autenticação JWT, Redis e renovação automática](Bot-Doc-646f63732f61757468656e7469636174696f6e2e6d64)
 - [Dependabot](Bot-Doc-646f63732f646570656e6461626f742e6d64)
-- [Segurança, Redis e migrações](Bot-Doc-646f63732f73656375726974792d72656469732e6d64)
-- [Swagger / OpenAPI](Bot-Doc-646f63732f737761676765722e6d64)
+- [Ambiente local de desenvolvimento e testes](Bot-Doc-646f63732f646576656c6f706d656e742d656e7669726f6e6d656e742e6d64)
+- [Histórico semanal com a API Redis do kairos-data](Bot-Doc-646f63732f726573746f636b696e672d72656469732d6170692e6d64)
+- [Segurança, Redis e PostgreSQL](Bot-Doc-646f63732f73656375726974792d72656469732e6d64)
+- [Swagger e autenticação](Bot-Doc-646f63732f737761676765722e6d64)
 <!-- docs-bot:end -->
