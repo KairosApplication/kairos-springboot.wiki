@@ -110,7 +110,9 @@ Origem: `KairosApplication/kairos-springboot` — branch `main`. Apenas conteúd
 - [Autenticação JWT, Redis e renovação automática](Bot-Doc-646f63732f61757468656e7469636174696f6e2e6d64)
 - [Dependabot](Bot-Doc-646f63732f646570656e6461626f742e6d64)
 - [Ambiente local de desenvolvimento e testes](Bot-Doc-646f63732f646576656c6f706d656e742d656e7669726f6e6d656e742e6d64)
+- [Gravação de produtos por empresa](Bot-Doc-646f63732f70726f647563742d636f6d70616e792d7772697465732e6d64)
 - [Histórico semanal com a API Redis do kairos-data](Bot-Doc-646f63732f726573746f636b696e672d72656469732d6170692e6d64)
 - [Segurança, Redis e PostgreSQL](Bot-Doc-646f63732f73656375726974792d72656469732e6d64)
+- [Consulta do mapa por empresa](Bot-Doc-646f63732f73746f72652d6d61702e6d64)
 - [Swagger e autenticação](Bot-Doc-646f63732f737761676765722e6d64)
 <!-- docs-bot:end -->
