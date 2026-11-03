@@ -108,6 +108,7 @@ Origem: `KairosApplication/kairos-springboot` — branch `main`. Apenas conteúd
 - [Kairos API PostgreSQL](Bot-README)
 - [Referência de rotas](Bot-Doc-646f63732f6170692d656e64706f696e74732e6d64)
 - [Autenticação JWT, Redis e renovação automática](Bot-Doc-646f63732f61757468656e7469636174696f6e2e6d64)
+- [DAU de atividade autenticada](Bot-Doc-646f63732f6461752e6d64)
 - [Dependabot](Bot-Doc-646f63732f646570656e6461626f742e6d64)
 - [Ambiente local de desenvolvimento e testes](Bot-Doc-646f63732f646576656c6f706d656e742d656e7669726f6e6d656e742e6d64)
 - [Gravação de produtos por empresa](Bot-Doc-646f63732f70726f647563742d636f6d70616e792d7772697465732e6d64)
